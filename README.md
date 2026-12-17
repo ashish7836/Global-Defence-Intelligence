@@ -12,11 +12,14 @@ backed by PostgreSQL and Prisma.
 [![Tailwind](https://img.shields.io/badge/Tailwind-3-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/licence-MIT-3fae8a?style=flat-square)](LICENSE)
 
-**[Project page →](https://ashish7836.github.io/Global-Defence-Intelligence/)** — screenshots, architecture, data model and setup, in one page.
+**[Live dashboard →](https://ashish7836.github.io/Global-Defence-Intelligence/)** · **[Project overview →](https://ashish7836.github.io/Global-Defence-Intelligence/project.html)**
 
-> **This is not a hosted demo.** GDI is server-rendered and needs a PostgreSQL database, so no live instance
-> is deployed here. The project page shows screenshots of the running build; section 2 brings the same
-> interface up locally in about two minutes.
+> **Two builds in one repository.**
+>
+> | Build | What it is | Where |
+> | --- | --- | --- |
+> | **Static dashboard** | A working client-side dashboard that renders from a JSON export of the database. No server, no database, no build step. | `index.html`, `assets/`, `data/` — live on GitHub Pages |
+> | **Full-stack app** | The server-rendered Next.js application with PostgreSQL, Prisma, the admin console and the REST API. | `src/`, `prisma/` — run locally per section 2 |
 
 > **Scope statement.** GDI documents publicly reported programme, industry and budget information. It
 > deliberately excludes tactical deployments, basing and force posture, targeting information,
@@ -29,6 +32,7 @@ backed by PostgreSQL and Prisma.
 ## Contents
 
 1. [Stack](#1-stack) · 2. [Quick start](#2-quick-start) · 3. [Application map](#3-application-map) ·
+3b. [Static dashboard](#3b-static-dashboard) ·
 4. [API](#4-api) · 5. [Database model](#5-database-model) · 6. [Data quality](#6-data-quality-model) ·
 7. [Security](#7-security) · 8. [Performance](#8-performance) · 9. [Deployment](#9-deployment) ·
 10. [CSV import](#10-csv-import-format) · 11. [Project layout](#11-project-layout) ·
@@ -113,6 +117,41 @@ Change these immediately in any real deployment.
 | `/admin/countries` · `/admin/programmes` · `/admin/manufacturers` · `/admin/finance` · `/admin/sources` | Record management |
 | `/admin/import` | CSV import with row-level validation and a job log |
 | `/admin/users` · `/admin/audit` | Role management (ADMIN only) and the full change trail |
+
+## 3b. Static dashboard
+
+`index.html` is a self-contained dashboard that runs with no server at all: it fetches one JSON file and
+renders every view in the browser.
+
+```
+index.html                 # app shell
+assets/gdi.css             # design system
+assets/core.js             # formatting, SVG charts, world map (TopoJSON decode + Natural Earth projection)
+assets/views.js            # dashboard, countries, country, branches, programmes, industry, economics, map, compare, search, sources
+assets/app.js              # hash router, filters, event delegation
+assets/flags/*.svg         # bundled flag set
+data/gdi-db.json           # the database file (238 KB)
+data/countries-110m.json   # Natural Earth geometry for the map (106 KB)
+project.html               # project overview page
+```
+
+Routes: `#/` dashboard · `#/countries` · `#/country/india` · `#/branch/navy` · `#/programmes` ·
+`#/programme/ins-vikrant` · `#/manufacturers` · `#/manufacturer/saab` · `#/economics` · `#/map` ·
+`#/compare` · `#/search?q=frigate` · `#/sources` · `#/about`.
+
+Everything works client-side: live search, filters, sorting, pagination, country comparison, the interactive
+map with cooperation arcs and the industry overlay. Charts and the map are hand-written SVG — no chart
+library, no map library, no CDN, no runtime dependency.
+
+**Regenerating the data file** (after changing the seed dataset or the database):
+
+```bash
+npx esbuild scripts/export-static-data.ts --bundle --platform=node --format=esm --outfile=/tmp/export.mjs
+node /tmp/export.mjs      # writes data/gdi-db.json
+```
+
+The full-stack build remains the source of truth: the export script reads the same `prisma/data/*` modules
+that seed PostgreSQL.
 
 ## 4. API
 

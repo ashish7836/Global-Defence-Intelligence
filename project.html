@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Global Defence Intelligence — public-source defence &amp; aerospace research platform</title>
+<meta name="description" content="GDI is a full-stack public-source research platform covering defence expenditure, force structure, aerospace and naval programmes, manufacturers and procurement across 19 countries." />
+<meta property="og:title" content="Global Defence Intelligence" />
+<meta property="og:description" content="A full-stack public-source defence, aerospace and military-industry research platform built with Next.js, Prisma and PostgreSQL." />
+<meta property="og:image" content="docs/screenshots/dashboard.png" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b1119'/><path d='M16 6l8 3v7c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V9z' fill='none' stroke='%234c8dff' stroke-width='2'/></svg>" />
+<style>
+  :root{
+    --void:#04060a; --ink:#070b12; --panel:#0b1119; --graphite:#141d29;
+    --line:#1b2634; --line2:#243244; --silver:#c8d3e1; --muted:#7d8b9e;
+    --accent:#4c8dff; --accent2:#6ea8fe; --cyan:#39c6d6; --jade:#3fae8a; --amber:#e0a458;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--void);color:var(--silver);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;
+    background-image:
+      radial-gradient(900px 520px at 10% -8%,rgba(76,141,255,.10),transparent 60%),
+      radial-gradient(700px 420px at 92% 0%,rgba(57,198,214,.06),transparent 62%);
+    background-attachment:fixed;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:rgba(4,6,10,.86);border-bottom:1px solid var(--line);
+  }
+  .top .wrap{display:flex;align-items:center;gap:18px;padding:12px 20px}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff}
+  .mark{width:30px;height:30px;border:1px solid rgba(76,141,255,.4);background:rgba(76,141,255,.1);border-radius:5px;display:grid;place-items:center}
+  .brand b{font-family:var(--mono);font-size:13px;letter-spacing:.22em;display:block}
+  .brand span{font-family:var(--mono);font-size:8px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;display:block;margin-top:3px}
+  nav.links{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+  nav.links a{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  nav.links a:hover{color:#fff}
+  .hero{padding:64px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.08;letter-spacing:-.02em;color:#fff;margin:14px 0 0;font-weight:650}
+  h1 em{font-style:normal;color:var(--accent2)}
+  .lede{max-width:760px;margin-top:16px;font-size:15px;color:var(--muted)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--silver);
+    border:1px solid var(--line2);background:rgba(20,29,41,.6);border-radius:999px;padding:4px 10px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:5px;padding:9px 14px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    border:1px solid var(--line2);background:rgba(20,29,41,.7);color:var(--silver)}
+  .btn:hover{border-color:rgba(76,141,255,.5);color:#fff}
+  .btn.primary{border-color:rgba(76,141,255,.6);background:rgba(76,141,255,.15);color:var(--accent2)}
+  .btn.primary:hover{background:rgba(76,141,255,.25);color:#fff}
+  .note{margin-top:26px;border:1px solid rgba(224,164,88,.28);background:rgba(224,164,88,.06);
+    border-radius:6px;padding:14px 16px;font-size:12.5px;color:#e7c79a;max-width:900px}
+  .note b{color:var(--amber)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:36px 0 8px}
+  .stat{border:1px solid var(--line);background:rgba(11,17,25,.8);border-radius:7px;padding:14px 16px}
+  .stat b{display:block;font-family:var(--mono);font-size:22px;color:#fff;letter-spacing:-.01em}
+  .stat span{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{font-size:20px;color:#fff;margin:8px 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;max-width:760px;margin:0 0 22px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{border:1px solid var(--line);background:rgba(11,17,25,.82);border-radius:8px;padding:16px 18px}
+  .card h3{margin:0 0 6px;font-size:14px;color:#fff;font-weight:600}
+  .card p{margin:0;font-size:12.5px;color:var(--muted)}
+  .card .k{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+  figure{margin:0}
+  .shot{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);display:block}
+  .shot img{display:block;width:100%;height:auto}
+  .shot:hover{border-color:rgba(76,141,255,.45)}
+  figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:9px 2px 0}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  td{color:var(--silver)}
+  code,pre{font-family:var(--mono)}
+  code{background:rgba(20,29,41,.9);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px;color:#dce6f5}
+  pre{background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font-size:12px;color:#cfe0f7;line-height:1.7}
+  pre .c{color:var(--muted)}
+  ul.clean{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+  ul.clean li{margin:5px 0}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:11.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .lg{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid}
+  .lg.c{color:var(--jade);border-color:rgba(63,174,138,.4);background:rgba(63,174,138,.1)}
+  .lg.h{color:var(--cyan);border-color:rgba(57,198,214,.4);background:rgba(57,198,214,.1)}
+  .lg.e{color:var(--amber);border-color:rgba(224,164,88,.4);background:rgba(224,164,88,.1)}
+  .lg.i{color:#d9695f;border-color:rgba(217,105,95,.4);background:rgba(217,105,95,.1)}
+  @media (max-width:640px){ nav.links{display:none} .hero{padding-top:40px} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6ea8fe" stroke-width="1.6"><path d="M12 3l7 2.6v6.1c0 4.4-3 7.6-7 8.8-4-1.2-7-4.4-7-8.8V5.6z"/><path d="M9.2 12.2l2 2 3.6-3.9"/></svg>
+      </span>
+      <span><b>GDI</b><span>Global Defence Intelligence</span></span>
+    </a>
+    <nav class="links">
+      <a href="#preview">Preview</a>
+      <a href="#features">Features</a>
+      <a href="#stack">Stack</a>
+      <a href="#data">Data model</a>
+      <a href="#api">API</a>
+      <a href="#run">Run it</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <p class="eyebrow">Public-source research platform</p>
+    <h1>Global Defence <em>Intelligence</em></h1>
+    <p class="lede">
+      A full-stack defence, aerospace and military-industry research database. Nineteen country profiles,
+      121 equipment and programme records, 45 manufacturer profiles, ten-year financial series, an interactive
+      world map, a comparison engine and a role-gated admin console — backed by PostgreSQL and Prisma.
+    </p>
+
+    <div class="badges">
+      <span class="badge">Next.js 14 · App Router</span>
+      <span class="badge">TypeScript strict</span>
+      <span class="badge">PostgreSQL + Prisma</span>
+      <span class="badge">Tailwind CSS</span>
+      <span class="badge">Recharts · d3-geo</span>
+      <span class="badge">RBAC sessions</span>
+      <span class="badge">MIT licensed</span>
+    </div>
+
+    <div class="cta">
+      <a class="btn primary" href="index.html">Open the dashboard</a>
+      <a class="btn" href="https://github.com/ashish7836/Global-Defence-Intelligence">View repository</a>
+      <a class="btn" href="https://github.com/ashish7836/Global-Defence-Intelligence#readme">Read the README</a>
+      <a class="btn" href="#run">Run locally</a>
+    </div>
+
+    <div class="note">
+      <b>This page describes the full-stack application.</b>
+      The <a href="index.html">dashboard</a> linked above is a working static build that runs entirely in the browser from a
+      JSON export of the database. The server-rendered build with PostgreSQL, the admin console and the REST API lives in the
+      repository; the commands in <a href="#run">Run it</a> bring it up on your machine in about two minutes.
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>19</b><span>Country profiles</span></div>
+      <div class="stat"><b>121</b><span>Programme records</span></div>
+      <div class="stat"><b>45</b><span>Manufacturers</span></div>
+      <div class="stat"><b>247</b><span>Financial observations</span></div>
+      <div class="stat"><b>45</b><span>Source references</span></div>
+      <div class="stat"><b>21</b><span>Cooperation frameworks</span></div>
+    </div>
+  </div>
+
+  <section id="preview">
+    <div class="wrap">
+      <p class="eyebrow">Interface</p>
+      <h2>Screens from the running build</h2>
+      <p class="sub">Dark navy and graphite surfaces, monospace data typography, hairline borders. Captured at 1440 px from the production build served against a seeded PostgreSQL database.</p>
+
+      <figure class="grid" style="gap:22px">
+        <a class="shot" href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="GDI dashboard with KPI cards, interactive world map, budget ranking, expenditure trend and share donut" loading="lazy"></a>
+        <figcaption>01 — Dashboard: KPIs, interactive map, ranking, ten-year trend, concentration</figcaption>
+      </figure>
+
+      <div class="grid g2" style="margin-top:22px">
+        <figure>
+          <a class="shot" href="docs/screenshots/countries.png"><img src="docs/screenshots/countries.png" alt="Country database grid with flags, budgets, GDP share and personnel" loading="lazy"></a>
+          <figcaption>02 — Country database</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/country-india.png"><img src="docs/screenshots/country-india.png" alt="India country profile: force structure, industry, programme tables" loading="lazy"></a>
+          <figcaption>03 — Country profile</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/map.png"><img src="docs/screenshots/map.png" alt="Interactive world map with country markers scaled by defence budget" loading="lazy"></a>
+          <figcaption>04 — Interactive world map</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/catalogue.png"><img src="docs/screenshots/catalogue.png" alt="Equipment and programme catalogue with filters and confidence markers" loading="lazy"></a>
+          <figcaption>05 — Programme catalogue</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/economics.png"><img src="docs/screenshots/economics.png" alt="Defence economics dashboard with expenditure trends and national burden" loading="lazy"></a>
+          <figcaption>06 — Defence economics</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/compare.png"><img src="docs/screenshots/compare.png" alt="Country comparison engine with budgets, burden and trajectories" loading="lazy"></a>
+          <figcaption>07 — Comparison engine</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/manufacturers.png"><img src="docs/screenshots/manufacturers.png" alt="Defence manufacturer database cards" loading="lazy"></a>
+          <figcaption>08 — Manufacturer database</figcaption>
+        </figure>
+        <figure>
+          <a class="shot" href="docs/screenshots/programme.png"><img src="docs/screenshots/programme.png" alt="Programme record detail with procurement history and references" loading="lazy"></a>
+          <figcaption>09 — Programme record</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">Capability</p>
+      <h2>What is actually built</h2>
+      <p class="sub">Every navigation item resolves, every filter queries the database, and every chart is drawn from stored records — not from hard-coded arrays.</p>
+      <div class="grid g3">
+        <div class="card"><span class="k">Research</span><h3>Country profiles</h3><p>Force structure for three services, aerospace and naval industry, space programmes, cooperation frameworks, procurement and a dated event timeline.</p></div>
+        <div class="card"><span class="k">Research</span><h3>Branch sections</h3><p>Army and land systems, navy and maritime, air and aerospace, and defence technology — grouped by category with per-country distribution.</p></div>
+        <div class="card"><span class="k">Catalogue</span><h3>Programme database</h3><p>121 records with manufacturer, country of manufacture, development and introduction years, status, contract information and reference set.</p></div>
+        <div class="card"><span class="k">Industry</span><h3>Manufacturers</h3><p>45 company profiles: headquarters, ownership, revenue, employee count, programme portfolio and industrial partnerships.</p></div>
+        <div class="card"><span class="k">Finance</span><h3>Defence economics</h3><p>Ten-year expenditure series, national burden, illustrative procurement and R&amp;D splits, with currency, year, source and methodology per statistic.</p></div>
+        <div class="card"><span class="k">Geospatial</span><h3>World map</h3><p>Natural Earth projection rendered as SVG with markers scaled by budget, region filters, industry overlay and cooperation arcs on selection.</p></div>
+        <div class="card"><span class="k">Analysis</span><h3>Comparison engine</h3><p>Up to four countries overlaid on budgets, burden, trajectories, programme counts, contractors and cooperation memberships.</p></div>
+        <div class="card"><span class="k">Discovery</span><h3>Global search</h3><p>Debounced suggestions across countries, programmes, manufacturers and sources, a full results page, and stored search history.</p></div>
+        <div class="card"><span class="k">Operations</span><h3>Admin console</h3><p>Record editing, verification queue, finance upserts, source register, CSV import with row-level validation, role management and an audit trail.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <p class="eyebrow">Architecture</p>
+      <h2>Stack and structure</h2>
+      <p class="sub">Server components query Prisma directly; the REST surface exists for programmatic access and is rate limited and validated.</p>
+      <div class="grid g2">
+        <div class="card">
+          <span class="k">Application</span>
+          <table>
+            <tr><th>Layer</th><th>Choice</th></tr>
+            <tr><td>Framework</td><td>Next.js 14 App Router, React Server Components</td></tr>
+            <tr><td>Language</td><td>TypeScript, strict mode</td></tr>
+            <tr><td>Styling</td><td>Tailwind CSS with a custom dark design system</td></tr>
+            <tr><td>Charts</td><td>Recharts (animation disabled for deterministic paint)</td></tr>
+            <tr><td>Map</td><td>d3-geo + bundled Natural Earth TopoJSON, no CDN</td></tr>
+            <tr><td>Database</td><td>PostgreSQL 14+ with Prisma 5 migrations</td></tr>
+            <tr><td>Auth</td><td>Signed JWT cookie, server-side session records, bcrypt, RBAC</td></tr>
+            <tr><td>Validation</td><td>Zod on every API route and server action</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <span class="k">Security and performance</span>
+          <ul class="clean">
+            <li>Session JWTs are verified in edge middleware before any admin route renders, then re-checked against the database in the layout and in every server action.</li>
+            <li>Three role ranks — viewer, analyst, administrator — gate editing, imports and user management.</li>
+            <li>Fixed-window rate limiting on all public API routes and the login action.</li>
+            <li>Every mutation is written to an audit log with user, entity, diff and IP.</li>
+            <li>Server-side pagination; indexed filter paths; projected Prisma queries.</li>
+            <li>Security headers set at the framework level; no third-party runtime dependencies for the map or fonts.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="wrap">
+      <p class="eyebrow">Data</p>
+      <h2>Model and confidence</h2>
+      <p class="sub">Eighteen Prisma models with explicit relations, unique constraints and indexes. Every factual row carries a confidence marker.</p>
+      <div class="grid g2">
+        <div class="card">
+          <span class="k">Entities</span>
+          <ul class="clean">
+            <li><code>Country</code>, <code>Region</code>, <code>MilitaryBranch</code>, <code>EquipmentCategory</code>, <code>Manufacturer</code></li>
+            <li><code>EquipmentProgramme</code>, <code>ProcurementProgramme</code>, <code>ProgrammeSource</code></li>
+            <li><code>FinancialStatistic</code> — unique on country + metric + year</li>
+            <li><code>HistoricalEvent</code>, <code>Partnership</code>, <code>CountryPartnership</code></li>
+            <li><code>DataSource</code>, <code>VerificationRecord</code></li>
+            <li><code>User</code>, <code>Session</code>, <code>SavedResearch</code>, <code>SearchQuery</code>, <code>AuditLog</code>, <code>ImportJob</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="k">Confidence taxonomy</span>
+          <p>2024 expenditure figures follow the SIPRI Military Expenditure Database (April 2025 release). Historical points in each series are modelled estimates and say so. Figures that governments do not publish are recorded as not publicly disclosed rather than estimated silently.</p>
+          <div class="legend">
+            <span class="lg c">Confirmed</span>
+            <span class="lg h">Historical</span>
+            <span class="lg e">Estimate</span>
+            <span class="lg i">Illustrative</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api">
+    <div class="wrap">
+      <p class="eyebrow">Interface</p>
+      <h2>REST endpoints</h2>
+      <p class="sub">All endpoints are rate limited and return <code>429</code> with <code>Retry-After</code> when exceeded.</p>
+      <div class="card">
+        <table>
+          <tr><th>Endpoint</th><th>Returns</th></tr>
+          <tr><td><code>GET /api/health</code></td><td>Liveness plus database reachability</td></tr>
+          <tr><td><code>GET /api/search?q=</code></td><td>Instant suggestions across four entity types</td></tr>
+          <tr><td><code>GET /api/countries?region=&amp;q=&amp;sort=</code></td><td>Country list with budget and record counts</td></tr>
+          <tr><td><code>GET /api/countries/[slug]</code></td><td>Full country payload: branches, programmes, finance, sources</td></tr>
+          <tr><td><code>GET /api/programmes?country=&amp;branch=&amp;status=&amp;page=</code></td><td>Paginated programme catalogue</td></tr>
+          <tr><td><code>GET /api/manufacturers?q=&amp;country=</code></td><td>Manufacturer list</td></tr>
+          <tr><td><code>GET /api/economics</code></td><td>Expenditure series and country summary</td></tr>
+          <tr><td><code>GET /api/compare?c=india,usa</code></td><td>Side-by-side comparison payload</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="wrap">
+      <p class="eyebrow">Local setup</p>
+      <h2>Run it in two minutes</h2>
+      <p class="sub">Requires Node 20+, PostgreSQL 14+ and npm.</p>
+<pre><span class="c"># 1 · clone and install</span>
+git clone https://github.com/ashish7836/Global-Defence-Intelligence.git
+cd Global-Defence-Intelligence
+npm install
+
+<span class="c"># 2 · configure</span>
+cp .env.example .env          <span class="c"># set DATABASE_URL and AUTH_SECRET</span>
+
+<span class="c"># 3 · create the schema and load the reference dataset</span>
+npx prisma migrate deploy
+npm run db:seed
+
+<span class="c"># 4 · run</span>
+npm run dev                   <span class="c"># http://localhost:3000</span></pre>
+      <div class="card" style="margin-top:16px">
+        <span class="k">Seed accounts</span>
+        <p><code>admin@gdi.example</code> / <code>GdiAdmin!2026</code> · administrator &nbsp;—&nbsp; <code>analyst@gdi.example</code> / <code>GdiAnalyst!2026</code> · analyst &nbsp;—&nbsp; <code>viewer@gdi.example</code> / <code>GdiViewer!2026</code> · read-only. Change them before deploying.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Scope</p>
+      <h2>What this platform deliberately excludes</h2>
+      <p class="sub">GDI documents programme, industry and budget information that governments and manufacturers publish. It contains no tactical deployments, basing or force posture, targeting information, vulnerabilities, weapon-use instruction or non-public technical specification.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>GDI · public-source research platform · demonstration build</span>
+    <span><a href="https://github.com/ashish7836/Global-Defence-Intelligence">GitHub</a> · MIT licence · non-operational</span>
+  </div>
+</footer>
+
+</body>
+</html>
