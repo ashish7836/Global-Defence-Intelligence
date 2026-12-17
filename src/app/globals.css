@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #04060a;
+  color: #c8d3e1;
+}
+
+body {
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgba(76, 141, 255, 0.10), transparent 60%),
+    radial-gradient(700px 420px at 88% 0%, rgba(57, 198, 214, 0.06), transparent 62%),
+    linear-gradient(180deg, #04060a 0%, #05080d 40%, #04060a 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(76, 141, 255, 0.3);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #05080d;
+}
+::-webkit-scrollbar-thumb {
+  background: #1b2634;
+  border-radius: 999px;
+  border: 2px solid #05080d;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2b3b50;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-line bg-panel/80 shadow-panel backdrop-blur-[2px];
+  }
+  .panel-hover {
+    @apply transition-all duration-300 hover:border-line2 hover:bg-panel2/90 hover:shadow-glow;
+  }
+  .hairline {
+    @apply border-t border-line;
+  }
+  .label {
+    @apply font-mono text-[10px] uppercase tracking-widest2 text-muted;
+  }
+  .value {
+    @apply font-mono tabular-nums text-silver;
+  }
+  .kpi {
+    @apply font-mono text-2xl font-semibold tabular-nums tracking-tight text-white md:text-3xl;
+  }
+  .link-quiet {
+    @apply text-silver/90 underline decoration-line2 decoration-1 underline-offset-4 transition-colors hover:text-accent2 hover:decoration-accent;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded border border-line2 bg-graphite/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest text-silver transition-colors hover:border-accent/50 hover:text-white;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded border border-accent/60 bg-accent/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest text-accent2 transition-colors hover:bg-accent/25 hover:text-white;
+  }
+  .field {
+    @apply w-full rounded border border-line bg-ink px-3 py-2 text-sm text-silver outline-none transition-colors placeholder:text-muted/70 focus:border-accent/60 focus:ring-1 focus:ring-accent/30;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider;
+  }
+  .table-base {
+    @apply w-full border-collapse text-sm;
+  }
+  .table-base thead th {
+    @apply border-b border-line px-3 py-2 text-left font-mono text-[10px] font-medium uppercase tracking-widest2 text-muted;
+  }
+  .table-base tbody td {
+    @apply border-b border-line/60 px-3 py-2.5 align-top text-silver/90;
+  }
+  .table-base tbody tr {
+    @apply transition-colors hover:bg-white/[0.025];
+  }
+  .grid-lines {
+    background-image: linear-gradient(rgba(27, 38, 52, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27, 38, 52, 0.5) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .glow-text {
+    text-shadow: 0 0 24px rgba(76, 141, 255, 0.35);
+  }
+}
+
+.recharts-cartesian-axis-tick text {
+  fill: #7d8b9e;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.recharts-default-tooltip {
+  background: #0b1119 !important;
+  border: 1px solid #243244 !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+}

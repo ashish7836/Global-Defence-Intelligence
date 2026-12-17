@@ -1,0 +1,470 @@
+// Global Defence Intelligence (GDI) — Prisma schema
+// Target: PostgreSQL 14+
+// Every factual record carries a data-quality marker and an optional verification trail.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Confidence taxonomy applied to every factual record in the platform.
+enum DataQuality {
+  CONFIRMED // primary/official source, current
+  HISTORICAL // correct at a past date, retained for the record
+  ESTIMATE // analytical estimate, methodology stated
+  ILLUSTRATIVE // demonstration value, not a real-world figure
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PENDING
+  DISPUTED
+  REJECTED
+}
+
+enum ProgrammeStatus {
+  IN_SERVICE
+  IN_DEVELOPMENT
+  UNDER_CONTRACT
+  PLANNED
+  RETIRED
+  CANCELLED
+  UNKNOWN
+}
+
+enum BranchKind {
+  ARMY
+  NAVY
+  AIR_FORCE
+  JOINT
+  SPACE
+}
+
+enum Domain {
+  LAND
+  NAVAL
+  AIR
+  SPACE
+  CYBER
+  JOINT
+}
+
+enum Role {
+  ADMIN
+  ANALYST
+  VIEWER
+}
+
+enum SourceType {
+  GOVERNMENT
+  IGO
+  THINK_TANK
+  COMPANY
+  ACADEMIC
+  MEDIA
+  DATABASE
+}
+
+enum FinancialMetric {
+  MILITARY_EXPENDITURE
+  PCT_GDP
+  PCT_GOVERNMENT_SPENDING
+  PROCUREMENT_SPEND
+  RND_SPEND
+  AEROSPACE_INDUSTRY_VALUE
+  NAVAL_SHIPBUILDING_VALUE
+}
+
+enum PartnershipType {
+  ALLIANCE
+  INDUSTRIAL
+  JOINT_PROGRAMME
+  EXPORT_RELATIONSHIP
+}
+
+model Region {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  description String?
+  countries   Country[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Country {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  officialName       String?
+  iso2               String   @unique
+  iso3               String   @unique
+  flagEmoji          String
+  capital            String
+  governmentType     String?
+  regionId           String
+  region             Region   @relation(fields: [regionId], references: [id])
+
+  // ---- Defence economics (latest reported year) ----
+  defenceBudgetUsd   Float? // billions of USD, current prices
+  budgetFiscalYear   Int?
+  budgetCurrency     String?
+  budgetLocalAmount  Float? // billions of local currency
+  gdpSharePct        Float?
+  activePersonnel    Int?
+  reservePersonnel   Int?
+  nuclearStatus      String?
+
+  // ---- Narrative research fields ----
+  summary            String
+  armyOverview       String
+  navyOverview       String
+  airForceOverview   String
+  aerospaceIndustry  String
+  navalIndustry      String
+  spaceProgramme     String?
+  partnershipsNote   String?
+
+  // ---- Map + metadata ----
+  lat                Float
+  lon                Float
+  hqNote             String?
+  coverageScore      Int      @default(0) // 0-100 completeness indicator
+  dataQuality        DataQuality  @default(CONFIRMED)
+  verificationStatus VerificationStatus @default(PENDING)
+  lastVerifiedAt     DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  branches           MilitaryBranch[]
+  programmes         EquipmentProgramme[]
+  manufacturers      Manufacturer[]
+  procurements       ProcurementProgramme[]
+  finance            FinancialStatistic[]
+  events             HistoricalEvent[]
+  partnerships       CountryPartnership[]
+  savedBy            SavedResearch[]
+
+  @@index([regionId])
+  @@index([name])
+}
+
+model MilitaryBranch {
+  id              String     @id @default(cuid())
+  countryId       String
+  country         Country    @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  kind            BranchKind
+  name            String
+  foundedYear     Int?
+  activePersonnel Int?
+  role            String
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([countryId, kind])
+  @@index([kind])
+}
+
+model EquipmentCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  domain      Domain
+  description String?
+  programmes  EquipmentProgramme[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([domain])
+}
+
+model Manufacturer {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  countryId        String
+  country          Country  @relation(fields: [countryId], references: [id])
+  hqCity           String?
+  foundedYear      Int?
+  industryCategory String
+  website          String?
+  summary          String
+  ownership        String?
+  employees        Int?
+  revenueUsd       Float? // billions USD, latest reported
+  revenueYear      Int?
+  partnerships     String[]
+  lat              Float?
+  lon              Float?
+  dataQuality      DataQuality @default(CONFIRMED)
+  lastVerifiedAt   DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  programmes       EquipmentProgramme[]
+
+  @@index([countryId])
+  @@index([name])
+}
+
+model EquipmentProgramme {
+  id                    String   @id @default(cuid())
+  slug                  String   @unique
+  name                  String
+  countryId             String
+  country               Country  @relation(fields: [countryId], references: [id])
+  branch                BranchKind
+  categoryId            String
+  category              EquipmentCategory @relation(fields: [categoryId], references: [id])
+  manufacturerId        String?
+  manufacturer          Manufacturer? @relation(fields: [manufacturerId], references: [id])
+  manufacturerCountry   String?
+  developmentYear       Int?
+  introductionYear      Int?
+  status                ProgrammeStatus @default(UNKNOWN)
+  description           String
+  procurementHistory    String?
+  contractInfo          String?
+  historicalNotes       String?
+  unitsBuilt            String?
+  programmeSources      ProgrammeSource[]
+  dataQuality           DataQuality @default(CONFIRMED)
+  verificationStatus    VerificationStatus @default(PENDING)
+  lastVerifiedAt        DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([countryId])
+  @@index([branch])
+  @@index([categoryId])
+  @@index([manufacturerId])
+  @@index([status])
+  @@index([name])
+}
+
+model ProcurementProgramme {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  countryId      String
+  country        Country  @relation(fields: [countryId], references: [id])
+  leadAgency     String?
+  branch         BranchKind
+  description    String
+  contractValueUsd Float? // billions USD, where publicly disclosed
+  contractYear   Int?
+  status         ProgrammeStatus @default(UNKNOWN)
+  notes          String?
+  dataQuality    DataQuality @default(CONFIRMED)
+  lastVerifiedAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([countryId])
+  @@index([status])
+}
+
+model FinancialStatistic {
+  id          String   @id @default(cuid())
+  countryId   String
+  country     Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  metric      FinancialMetric
+  year        Int
+  value       Float
+  unit        String // 'USD_BN' | 'PERCENT' | 'LOCAL_BN'
+  currency    String @default("USD")
+  reportingYear Int?
+  methodology String?
+  sourceId    String?
+  source      DataSource? @relation(fields: [sourceId], references: [id])
+  dataQuality DataQuality @default(ESTIMATE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([countryId, metric, year])
+  @@index([metric, year])
+}
+
+model HistoricalEvent {
+  id          String   @id @default(cuid())
+  countryId   String?
+  country     Country? @relation(fields: [countryId], references: [id])
+  title       String
+  year        Int
+  month       Int?
+  category    String
+  description String
+  sourceId    String?
+  source      DataSource? @relation(fields: [sourceId], references: [id])
+  dataQuality DataQuality @default(CONFIRMED)
+  createdAt   DateTime @default(now())
+
+  @@index([countryId, year])
+}
+
+model Partnership {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  type        PartnershipType
+  foundedYear Int?
+  description String
+  website     String?
+  members     CountryPartnership[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CountryPartnership {
+  id            String      @id @default(cuid())
+  countryId     String
+  country       Country     @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  partnershipId String
+  partnership   Partnership @relation(fields: [partnershipId], references: [id], onDelete: Cascade)
+  role          String?
+  since         Int?
+
+  @@unique([countryId, partnershipId])
+  @@index([partnershipId])
+}
+
+model DataSource {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  publisher   String
+  url         String
+  publishedAt DateTime?
+  accessedAt  DateTime @default(now())
+  sourceType  SourceType
+  reliability String? // 'primary' | 'secondary' | 'analytical'
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  finance     FinancialStatistic[]
+  events      HistoricalEvent[]
+  programmeSources ProgrammeSource[]
+}
+
+/// Many-to-many bridge: a programme can cite several official references.
+model ProgrammeSource {
+  id          String   @id @default(cuid())
+  programmeId String
+  sourceId    String
+  source      DataSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  programme   EquipmentProgramme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+
+  @@unique([programmeId, sourceId])
+}
+
+model VerificationRecord {
+  id          String   @id @default(cuid())
+  entityType  String // 'Country' | 'EquipmentProgramme' | 'Manufacturer' | ...
+  entityId    String
+  status      VerificationStatus
+  confidence  Int      @default(70) // 0-100
+  notes       String?
+  reviewerId  String?
+  reviewer    User?    @relation(fields: [reviewerId], references: [id])
+  verifiedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  passwordHash  String
+  role          Role     @default(VIEWER)
+  isActive      Boolean  @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  savedResearch SavedResearch[]
+  auditLogs     AuditLog[]
+  verifications VerificationRecord[]
+  imports       ImportJob[]
+  searches      SearchQuery[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+}
+
+model SavedResearch {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityType String
+  entityId   String
+  countryId  String?
+  country    Country? @relation(fields: [countryId], references: [id])
+  label      String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId])
+}
+
+model SearchQuery {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  query       String
+  filters     Json?
+  resultCount Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String // CREATE | UPDATE | DELETE | LOGIN | IMPORT | VERIFY
+  entityType String
+  entityId   String?
+  diff       Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model ImportJob {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  filename  String
+  rowCount  Int      @default(0)
+  inserted  Int      @default(0)
+  failed    Int      @default(0)
+  status    String   @default("PENDING")
+  errorLog  String?
+  createdAt DateTime @default(now())
+  finishedAt DateTime?
+}

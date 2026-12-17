@@ -1,0 +1,3 @@
+name,country,branch,category,status,description,development_year,introduction_year,slug_suffix
+Example Frigate,india,NAVY,frigate,PLANNED,Illustrative row used to test the CSV import pipeline end to end,2025,,demo
+Example Main Battle Tank,poland,ARMY,main-battle-tank,UNDER_CONTRACT,Illustrative row used to test the CSV import pipeline end to end,2024,2027,demo
