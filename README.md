@@ -153,6 +153,10 @@ node /tmp/export.mjs      # writes data/gdi-db.json
 The full-stack build remains the source of truth: the export script reads the same `prisma/data/*` modules
 that seed PostgreSQL.
 
+| Static dashboard | Static world map |
+| --- | --- |
+| ![Static dashboard](docs/screenshots/static-dashboard.png) | ![Static map](docs/screenshots/static-map.png) |
+
 ## 4. API
 
 All endpoints are rate limited and return `429` with `Retry-After` when exceeded.
